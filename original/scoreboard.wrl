@@ -1,0 +1,266 @@
+#VRML V2.0 utf8
+
+#A scoreboard proto to keep track of the no. collisions, duration, no. successful
+#transmissions etc., in realtime.
+
+#Michael Fitzmaurice, August 2000
+
+PROTO scoreboard [
+	eventIn SFInt32 messagesSent 
+	eventIn SFInt32 noCollisions 
+	eventIn SFInt32 duration 
+	eventIn SFInt32 attemptsPerMessage 
+]
+{
+	Group {
+		children [
+			Transform {
+				children [
+					#The board itself
+					Transform {
+						children [
+							Shape {
+								appearance Appearance {
+									material Material {diffuseColor	0.2 0.2 0.2}
+								}
+								geometry Box {size 2 1 0.05}
+							}
+						]
+					}
+					#The top frame of the board
+					Transform {
+						translation	0 0.5 0
+						rotation 0 0 1 1.57
+						children [
+							DEF	topFrame Shape {
+								appearance DEF frameApp Appearance {
+									material Material {diffuseColor	0.5 0.5 0.5}
+								}
+								geometry Cylinder {
+									height 2
+									radius 0.05
+								}
+							}
+						]
+					}
+					#The bottom frame of the board
+					Transform {
+						translation	0 -0.5 0
+						rotation 0 0 1 1.57
+						children USE topFrame
+					}
+					#The right frame
+					Transform {
+						translation	1 0 0
+						children [
+							DEF	rightFrame Shape {
+								appearance USE frameApp
+								geometry Cylinder {
+									height 1.09
+									radius 0.05
+								}
+							}
+						]
+					}
+					#The left frame
+					Transform {
+						translation	-1 0 0
+						children USE rightFrame
+					}
+					#The text on the board
+
+					#The duration of the simulation so far------------------------
+					Transform {
+						translation	-0.9 -0.38 0.03
+						children [
+							Shape {
+								appearance DEF textApp Appearance {
+									material Material {diffuseColor	0 0.65 0}
+								}
+								geometry Text {
+									string "Duration (secs)"
+									fontStyle DEF myFont FontStyle {
+										size 0.2
+										style "BOLD"
+									}
+								}
+							}
+						]
+					}
+					#Colon
+					Transform {
+						translation	0.4 -0.38 0.03
+						children [
+							DEF	colon Shape	{
+								appearance USE textApp
+								geometry Text {
+									string ":"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#The current duration
+					Transform {
+						translation	0.5 -0.38 0.03
+						children [
+							DEF	time Shape {
+								appearance USE textApp
+								geometry Text {
+									string "0"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Average attempts per packet--------------------------------
+					Transform {
+						translation	-0.9 -0.18 0.03
+						children [
+							Shape {
+								appearance USE textApp
+								geometry Text {
+									string "Attempts/packet"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Colon
+					Transform {
+						translation	0.4 -0.18 0.03
+						children USE colon
+					}
+					#current average of attempts needed to successfully transmit
+					Transform {
+						translation	0.5 -0.18 0.03
+						children [
+							DEF	attempts Shape {
+								appearance USE textApp
+								geometry Text {
+									string "0"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Number successful transmissions------------------------------
+					Transform {
+						translation	-0.9 0.02 0.03
+						children [
+							Shape {
+								appearance USE textApp
+								geometry Text {
+									string "Messages sent"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Colon
+					Transform {
+						translation	0.4 0.02 0.03
+						children USE colon
+					}
+					#No messages successfully transmitted so far
+					Transform {
+						translation	0.5 0.02 0.03
+						children [
+							DEF	sent Shape {
+								appearance USE textApp
+								geometry Text {
+									string "0"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Number of collisions-----------------------------------------
+					Transform {
+						translation	-0.9 0.22 0.03
+						children [
+							Shape {
+								appearance USE textApp
+								geometry Text {
+									string "No. collisions"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+					#Colon
+					Transform {
+						translation	0.4 0.22 0.03
+						children USE colon
+					}
+					#No. collisions so far
+					Transform {
+						translation	0.5 0.22 0.03
+						children [
+							DEF	collisions Shape {
+								appearance USE textApp
+								geometry Text {
+									string "0"
+									fontStyle USE myFont
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+	#Script to convert the eventIns to text on the board
+	DEF	scoreboardScript Script	{
+		directOutput TRUE
+		eventIn	SFInt32	messagesSent IS	messagesSent
+		eventIn	SFInt32	duration IS	duration
+		eventIn	SFInt32	noCollisions IS	noCollisions
+		eventIn	SFInt32	attemptsPerMessage IS attemptsPerMessage
+		field SFNode time USE time
+		field SFNode attempts USE attempts
+		field SFNode sent USE sent
+		field SFNode collisions USE	collisions
+		url	"javascript:
+		function duration(value, ts){
+			time.geometry.string[0] = value.toString();
+		}
+		function noCollisions(value, ts){
+			collisions.geometry.string[0] = value.toString();
+		}
+		function messagesSent(value, ts){
+			sent.geometry.string[0] = value.toString();
+		}
+		function attemptsPerMessage(value, ts){
+			var floatValue = value/100;
+			attempts.geometry.string[0] = floatValue.toString();
+		}"
+	}
+}#----------------End of proto-------------------------------------------
+#Transform {
+#	translation	0 0 7
+#	children [
+#		DEF sb scoreboard {}
+#	]
+#}
+#DEF	clock TimeSensor {
+#	startTime 1
+#	stopTime -1
+#	loop TRUE 
+#}
+#DEF	testScript Script {
+#	eventIn	SFTime fracChanged
+#	eventOut SFInt32 time
+#	eventOut SFInt32 attempts
+#	field SFInt32 theTime 0
+#	url	"javascript:
+#	function fracChanged(value, ts){
+#		theTime++;
+#		time = theTime;
+#		attempts = theTime*10;
+ #
+#	}"
+#}
+#ROUTE clock.cycleTime TO testScript.fracChanged
+#ROUTE testScript.time TO sb.duration
+#ROUTE testScript.attempts TO sb.attemptsPerMessage

@@ -1,0 +1,633 @@
+#VRML V2.0 utf8
+
+#This file defines an Ethernet network, comprising of instantiations of PROTOs
+#for packet, pc, server, transceiver, scoreboard, controlpanel and terminator 
+#objects
+
+#Michael Fitzmaurice, July 2000
+
+#References to external prototypes
+
+EXTERNPROTO PC [
+	exposedField SFString name 
+	exposedField SFVec3f translation
+	exposedField SFBool	transmit
+	exposedField SFBool	waiting
+	exposedField SFBool	backoff  
+	exposedField SFNode	packet 
+	exposedField SFInt32 noMessages
+	exposedField SFVec3f deliveryAddress 
+	exposedField SFBool	messageReceived
+	exposedField SFBool	canTransmit
+	exposedField SFBool	binExOn
+	exposedField SFBool	randomPlusOn
+	exposedField SFBool	autoSense
+	exposedField SFBool	networkQuiet 
+	eventIn	SFFloat	networkCycle
+]
+"pc.wrl"
+
+EXTERNPROTO	Server [
+	exposedField SFString name 
+	exposedField SFVec3f translation
+	exposedField SFBool	transmit
+	exposedField SFBool	waiting
+	exposedField SFBool	backoff 
+	exposedField SFNode	packet 
+	exposedField SFInt32 noMessages
+	exposedField SFVec3f deliveryAddress 
+	exposedField SFBool	messageReceived
+	exposedField SFBool	canTransmit
+	exposedField SFBool	binExOn
+	exposedField SFBool	randomPlusOn
+	exposedField SFBool	autoSense
+	exposedField SFBool	networkQuiet
+	eventIn	SFFloat	networkCycle
+]
+"server.wrl"
+
+EXTERNPROTO	Packet [
+	exposedField SFVec3f packetTranslation 
+	exposedField SFTime journeyTime 
+	exposedField SFBool	movePacket 
+	exposedField MFVec3f packetRoute 
+	exposedField MFNode	packetCopies 
+	exposedField SFNode	parentPacket 
+	exposedField MFNode	journeyStations 
+	exposedField SFBool	hasCollided 
+	exposedField SFNode	owner 
+	exposedField SFColor packetColor
+	exposedField SFBool	daddy
+	exposedField SFString packetName
+	exposedField SFInt32 family
+	field SFString viewpointDescription 
+	eventIn	SFFloat	networkCycle
+]
+"packet.wrl"
+
+EXTERNPROTO	Transceiver [
+	exposedField SFString name
+	exposedField SFVec3f deliveryAddress
+	exposedField MFNode	packets
+	exposedField SFBool	canTransmit
+]
+"transceiver.wrl"
+
+EXTERNPROTO	Terminator [
+	exposedField SFString name
+	exposedField SFVec3f deliveryAddress 
+]
+"terminator.wrl"
+
+EXTERNPROTO scoreboard [
+	eventIn SFInt32 messagesSent 
+	eventIn SFInt32 noCollisions 
+	eventIn SFInt32 duration 
+	eventIn SFInt32 attemptsPerMessage 
+]
+"scoreboard.wrl"
+
+EXTERNPROTO	controlpanel [
+	eventOut SFTime	journeyTime
+	eventOut SFBool binEx
+	eventOut SFBool	randomPlus
+	eventOut SFBool	autoSensing
+]
+"controlpanel.wrl"
+#--------------------End of references to protos
+Viewpoint {
+	position -0.07 1.68 9.2
+	orientation	-1 -0.01 0.01 0.78
+	description "Entry Level"
+}
+Viewpoint {
+	position -2.16 0.2 7.47
+	orientation	0.12 1 0.1 4.12
+	description "Behind the left terminator"
+}
+Viewpoint {
+	position 2.14 0.25 7.40
+	orientation -0.05 1 0.1  2.38
+	description "Behind the right terminator"
+}
+Viewpoint {
+	position 0 0.24 10.1
+	description	"Ground Level"
+}
+Viewpoint	{
+	position 0 2.2 8
+	orientation 1 0 0  4.67
+	description	"Directly above the network"
+}
+Viewpoint {
+	position 0 -1.5 9.5
+	orientation 1 0 0  0.78
+	description	"Below the network"
+}
+#The tracking interface
+DEF	CP controlpanel	{}
+
+#The network backbone
+DEF env Transform {
+	translation	0 0 7.8
+	rotation 0 0 1 1.57
+	children [
+		Shape {
+			appearance Appearance {
+				material Material {diffuseColor	0.8 0.8 0}
+			}
+			geometry Cylinder {
+				radius 0.01
+				height 4
+			}
+		}
+	]
+}
+#Terminators at ends of backbone
+DEF	terminator1 Terminator {
+	deliveryAddress	-2 0 7.8
+	name "Terminator 1"
+}
+DEF	terminator2 Terminator {
+	deliveryAddress	2 0 7.8
+	name "Terminator 2"
+}
+#The transceivers connected to each station
+DEF	transceiver1 Transceiver {
+	deliveryAddress	-1 0 7.8
+	name "Transceiver 1"
+	packets	[
+		DEF	OP2	Packet {
+			packetName "Orange Packet 2"
+			owner USE transceiver1
+			packetColor 1 0.5 0
+			journeyStations	[USE transceiver1 , USE	terminator1]
+			family 1
+		}
+		DEF	PP4	Packet {
+			packetName "Purple Packet 4"
+			owner USE transceiver1
+			packetColor 1 0 1
+			journeyStations	[USE transceiver1 ]
+			family 3
+		}
+		DEF	GP3	Packet {
+			packetName "Green Packet 3"
+			owner USE transceiver1
+			packetColor 0 1 0
+			journeyStations	[USE transceiver1]
+			family 2
+		}
+	]
+}
+DEF	transceiver2 Transceiver {
+	deliveryAddress	0 0 7.8
+	name "Transceiver 2"
+	packets	[
+		DEF	GP2	Packet {
+			packetName "Green Packet 2"
+			owner USE transceiver2
+			packetColor 0 1 0
+			journeyStations	[USE transceiver2 , USE	transceiver1 , USE terminator1 ]
+			packetCopies []
+			family 2
+			viewpointDescription "Green2 packet-cam"
+		}
+		DEF	PP3	Packet {
+			packetName "Purple Packet 3"
+			owner USE transceiver2
+			packetColor 1 0 1
+			journeyStations	[USE transceiver2]
+			family 3
+		}
+		DEF	OP3	Packet {
+			packetName "Orange Packet 3"
+			owner USE transceiver2
+			packetColor 1 0.5 0
+			journeyStations	[USE transceiver2]
+			family 1
+		} 			
+	]
+}
+DEF	transceiver3 Transceiver {
+	deliveryAddress	1 0 7.8
+	name "Transceiver 3"
+	packets	[
+		DEF	PP2	Packet {
+			packetName "Purple Packet 2"
+			owner USE transceiver3
+			packetColor 1 0 1
+			journeyStations	[USE transceiver3 , USE	terminator2	]
+			family 3
+		}
+		DEF	OP4	Packet {
+			packetName "Orange Packet 4"
+			owner USE transceiver3
+			packetColor 1 0.5 0
+			journeyStations	[USE transceiver3]
+			family 1
+		}
+		DEF	GP4	Packet {
+			owner USE transceiver3
+			packetColor 0 1 0
+			journeyStations	[USE transceiver3]
+			family 2
+		}	
+	]
+}
+#The stations themselves
+DEF pc1Tran Transform {
+	children [
+		DEF	pc1 PC {
+			translation	-1.2 0.125 8.2
+			name "PC 1"
+			noMessages 5
+			packet DEF	OP1 Packet {
+						packetName "Orange Packet 1"
+						owner USE pc1
+						packetColor	1 0.5 0
+						daddy TRUE
+						journeyStations	[USE pc1 ,	USE	transceiver1 ,	USE	transceiver2 ,	USE	transceiver3 ,	USE	terminator2	]
+						packetCopies []
+						family 1
+						viewpointDescription "Orange1 packet-cam"
+					}
+		}
+		DEF	toucher TouchSensor	{}
+	]
+}
+DEF pc2Tran Transform {
+	children [
+		DEF	pc2 PC {
+			translation	-0.2 0.125 8.2
+			name "PC 2"
+			noMessages 5
+			packet	DEF	GP1 Packet {
+						packetName "Green Packet 1"
+						owner USE pc2
+						packetColor	0 1 0
+						daddy TRUE
+						journeyStations	[USE pc2 ,	USE	transceiver2 ,	USE	transceiver3 ,	USE	terminator2	]
+						packetCopies	[]
+						family 2
+						viewpointDescription "Green1 packet-cam"
+					}
+		}
+		DEF	toucher2 TouchSensor {}
+	]
+}
+
+DEF serverTran Transform {
+	children [
+		DEF	server1 Server {
+			translation	1 0.175 8.2
+			name "Server 1"
+			noMessages 5
+			packet	DEF	PP1 Packet {
+						packetName "Purple Packet 1"
+						owner USE server1
+						packetColor	1 0 1
+						daddy TRUE
+						journeyStations	[USE server1 ,	USE	transceiver3 ,	USE	transceiver2 ,	USE	transceiver1 ,	USE	terminator1	]
+						packetCopies	[]
+						family 3
+						viewpointDescription "Purple1 packet-cam"
+					}
+		}
+		DEF	toucher3 TouchSensor {}
+	]
+}
+#The scoreboard
+Transform {
+	scale 0.75 0.75 0.75
+	translation	0 0.7 7.5
+	children [
+		DEF	SB scoreboard {}
+	]
+}
+
+#Time sensor to drive the simulation
+DEF	clock TimeSensor {
+	loop TRUE
+	startTime 1
+	cycleInterval 1
+}
+#The sound made by a network node after a successful broadcast
+DEF	yahoo Sound	{
+	location 0 0 8
+	source AudioClip {
+		url	"yahoo.wav"
+		description	"Yahoo!"
+	}
+}
+DEF	networkScript Script {
+	directOutput TRUE
+	eventIn	SFTime clockUpdate
+	eventIn	SFInt32	success
+	eventIn	SFBool simStarted
+	field SFTime startTime 0
+	field SFNode scoreboard USE	SB
+	field SFNode yahoo USE yahoo
+	field SFNode orangePacket USE OP1
+	field SFNode o2 USE	OP2
+	field SFNode o3 USE	OP3
+	field SFNode o4 USE	OP4
+	field SFNode purplePacket USE PP1
+	field SFNode p4 USE	PP4
+	field SFNode p2 USE	PP2
+	field SFNode p3 USE	PP3
+	field SFNode greenPacket USE GP1
+	field SFNode g2 USE	GP2
+	field SFNode g3 USE	GP3
+	field SFNode g4 USE	GP4
+	field MFNode stations[USE pc1 , USE	pc2	, USE server1 , USE	transceiver1 , USE transceiver2	, USE transceiver3 ]
+	field SFNode clock USE clock
+	url	"javascript:
+	function initialize(){
+		o2.parentPacket = orangePacket;
+		o3.parentPacket = orangePacket;
+		o3.journeyStations[1] = stations[1];
+		o4.parentPacket = orangePacket;
+		o4.journeyStations[1] = stations[2];
+		orangePacket.packetCopies[0] = o2;
+		orangePacket.packetCopies[1] = o3;
+		orangePacket.packetCopies[2] = o4;
+		p2.parentPacket = purplePacket;
+		p3.parentPacket = purplePacket;
+		p3.journeyStations[1] = stations[1];
+		p4.parentPacket = purplePacket;
+		p4.journeyStations[1]=stations[0];
+		purplePacket.packetCopies[0] = p2;
+		purplePacket.packetCopies[1] = p3;
+		purplePacket.packetCopies[2] = p4;
+		g2.parentPacket = greenPacket;
+		g3.parentPacket = g2;
+		g3.journeyStations[1] = stations[0];
+		g4.parentPacket = greenPacket;
+		g4.journeyStations[1] = stations[2];
+		greenPacket.packetCopies[0] = g2;
+		greenPacket.packetCopies[1] = g4;
+		//greenPacket.packetCopies[2] = g3;
+		g2.packetCopies[0] = g3;
+	}
+	function success(value, ts){
+		yahoo.source.startTime = ts;
+		scoreboard.messagesSent++;
+		scoreboard.attemptsPerMessage = Math.round(100*((scoreboard.noCollisions/scoreboard.messagesSent)+1));
+	}
+	function clockUpdate(value, ts){
+		scoreboard.duration = (ts - startTime);
+	}
+	function simStarted(value, ts){
+		if(value)
+			startTime = ts;
+	}"
+}
+ROUTE clock.cycleTime TO networkScript.clockUpdate
+ROUTE pc1.noMessages TO	networkScript.success
+ROUTE pc2.noMessages TO	networkScript.success
+ROUTE server1.noMessages TO	networkScript.success
+ROUTE clock.isActive TO	networkScript.simStarted
+
+#State machine to hold values of transmit, so transmission continues when touch 
+#sensor	is released
+DEF	transmitScript Script {
+	directOutput TRUE
+	eventIn	SFBool pc1Go
+	eventIn	SFBool pc2Go
+	eventIn	SFBool server1Go
+	field SFNode pc1 USE pc1
+	field SFNode pc2 USE pc2
+	field SFNode server1 USE server1
+	url	"javascript:
+	function pc1Go (value){
+		pc1.transmit = TRUE;
+	}
+	function pc2Go (value){
+		pc2.transmit = TRUE;
+	}
+	function server1Go (value){
+		server1.transmit = TRUE;
+	}"
+}
+#Routing each network node's touchsensor to its transmit function
+ROUTE toucher.isActive TO transmitScript.pc1Go
+ROUTE toucher2.isActive	TO transmitScript.pc2Go
+ROUTE toucher3.isActive	TO transmitScript.server1Go
+#Routing of time sensor which drives animation to scripts of network components
+#that constantly check the components state and initiate the relevant events
+ROUTE clock.fraction_changed TO	pc1.networkCycle
+ROUTE clock.fraction_changed TO	pc2.networkCycle
+ROUTE clock.fraction_changed TO	server1.networkCycle
+
+#The sound caused by a collision between packets
+DEF crashSound Sound {
+	location 0 -0.125 7.8
+	source AudioClip {
+		url	"oops.wav"
+		description	"Oops!"
+	}
+}
+
+#A Transform to track collisions & hold the collision marker
+DEF	collisionTran Transform {
+	translation	0 0 0
+	children []
+}
+#TimeSensors to add and remove the collision marker
+DEF	addTimer TimeSensor {}
+
+DEF	removeTimer TimeSensor {}
+
+#Script to check for collisions and update scoreboard
+DEF	collisionScript Script {
+	directOutput TRUE
+	eventIn	SFBool binEx
+	eventIn	SFBool randomPlus
+	eventIn	SFBool autoSensing
+	eventIn	SFTime journeyTime
+	eventIn	SFInt32	success
+	eventIn	SFFloat	networkCycle
+	eventIn	SFBool addMarker
+	eventIn	SFBool removeMarker
+	eventIn	SFBool simStarted
+	field SFTime startTime 0
+	field SFInt32 noCollisions 0
+	field SFInt32 attemptsAverage 0
+	field SFInt32 messagesSent 0
+	field SFInt32 duration 0
+	field SFInt32 counter 0
+	field SFNode clock USE clock
+	field SFNode yahoo USE yahoo
+	field SFNode crashSound USE	crashSound
+	field SFNode collisionTran USE collisionTran
+	field MFNode collisionMarker Shape {
+									appearance Appearance {
+										material Material {
+											diffuseColor	1 0.2 0.2
+											specularColor 1 0 0
+											transparency 0.35
+											emissiveColor 0.6 0.1 0.1
+										}
+									}
+									geometry Sphere {radius 0.05}
+								}
+	field SFNode addTimer USE addTimer
+	field SFNode removeTimer USE removeTimer
+	
+	field MFNode allPackets [
+								USE	OP1	, USE OP2 , USE	OP3	, USE OP4 ,
+								USE	GP1	, USE GP2 , USE	GP3	, USE GP4 , 
+								USE	PP1	, USE PP2 , USE	PP3	, USE PP4
+							]
+	field MFNode allStations [USE pc1 , USE	pc2	, USE server1]
+	field MFNode touch [USE toucher]
+	field MFNode touch2 [USE toucher2]
+	field MFNode touch3 [USE toucher3]
+	field SFNode pc1tran USE pc1Tran
+	field SFNode pc2tran USE pc2Tran
+	field SFNode servertran USE	serverTran
+	field SFNode scoreboard USE	SB
+	url	"javascript:
+	function networkCycle(value, ts){
+		//first ensure we only bother comparing the position of moving packets
+		movingPackets = new Array(0);
+
+		for(i=0;i<allPackets.length;i++)
+		{
+			//if the packet is moving, add it to the array
+			//containing packets to be compared for position
+			if(allPackets[i].movePacket)
+			{
+				//only add the packet if it is not already included
+				alreadyIn = new Boolean(FALSE);
+				for(j=0;j<movingPackets.length;j++)
+				{
+					if(allPackets[i].packetName == movingPackets[j].packetName)
+						alreadyIn = TRUE;
+				}
+				if(alreadyIn == FALSE)
+				{
+					//print('Adding '+allPackets[i].packetName+' to movingPackets');
+					movingPackets[counter] = allPackets[i];
+					counter++;
+				}
+			}
+		}
+		//if there are no packets left to send, the simulation is over
+		allSent = new Boolean(TRUE)
+		for(i=0;i<allStations.length;i++)
+		{
+			if(allStations[i].noMessages>0)
+				allSent = FALSE;
+		}
+		if(allSent)
+		   clock.stopTime = ts;
+
+		//reset the array counter to the beginning of the array,
+		//ready for the next pass
+		counter = 0;
+		//if there are no moving packets, inform all waiting stations that the
+		//network is quiet
+		if(movingPackets.length<1)
+		{
+			for(i=0;i<allStations.length;i++)
+				if(allStations[i].waiting)
+					allStations[i].networkQuiet = TRUE;
+			return;
+		}
+		else
+			for(i=0;i<allStations.length;i++)
+				allStations[i].networkQuiet = FALSE; 
+
+		//Now compare the positions of all moving packets, if
+		//there are more than 1
+		if(movingPackets != null && movingPackets.length>1)
+		{
+			for(i=0;i<movingPackets.length;i++)
+			{
+				//print('Moving packet '+i+' : '+movingPackets[i].packetName);
+				for(j=(movingPackets.length)-1;j>i;j--)
+				{
+					//if the 2 packets are closer than the permissable distance in the z 
+					//or x planes (y positions will always be the same), a collision
+					//has occured. Collisions can only occur between packets belonging to
+					//different pcs/servers (different 'families')
+					var xDif = movingPackets[j].packetTranslation.x - movingPackets[i].packetTranslation.x
+					var zDif = movingPackets[j].packetTranslation.z - movingPackets[i].packetTranslation.z
+
+					if((xDif > -0.06 && xDif < 0.06) && (zDif > -0.06 && zDif < 0.06) && (movingPackets[i].family != movingPackets[j].family))
+					{
+						//mark the spot where the collision occurred
+						collisionTran.translation = movingPackets[j].packetTranslation;
+						addTimer.startTime = ts;
+						removeTimer.startTime = ts+0.5;
+						//inform the packets that they have collided
+						movingPackets[j].hasCollided = TRUE;
+						movingPackets[i].hasCollided = TRUE;
+						//move the crashSound node to location of collision
+						crashSound.location = collisionTran.translation;
+						//play the AudioClip
+						crashSound.source.startTime = ts;
+						//print('Collision between '+movingPackets[i].packetName+' & '+movingPackets[j].packetName);
+						scoreboard.noCollisions++;
+						scoreboard.attemptsPerMessage = Math.round(100*((scoreboard.noCollisions/scoreboard.messagesSent)+1));
+					}
+				}
+			}
+		}
+		//now empty the moving packets array
+		movingPackets = null;
+	}
+	function addMarker(value, ts){
+		//This function will be called twice, once when the time sensor
+		//begins, and once more when it ends, hence the marker will flash
+		collisionTran.addChildren = collisionMarker;
+	}
+
+	function removeMarker(value, ts){
+		//This function will be called twice, once when the time sensor
+		//begins, and once more when it ends, hence the marker will flash
+		collisionTran.removeChildren = collisionMarker;
+	}
+	function autoSensing(value, ts){
+		if(value)
+		{
+			for(i=0;i<allStations.length;i++)
+				allStations[i].autoSense = TRUE;
+			//if carrier sensing is automatic, remove touch sensors from stations
+			pc1tran.removeChildren = touch;
+			pc2tran.removeChildren = touch2;
+			servertran.removeChildren = touch3;
+		}
+		else
+		{
+			for(i=0;i<allStations.length;i++)
+				allStations[i].autoSense = FALSE;
+			//if carrier sensing is user controlled, add touch sensors to stations
+			pc1tran.addChildren = touch;
+			pc2tran.addChildren = touch2;
+			servertran.addChildren = touch3;
+		}
+	}
+	function binEx(value, ts){
+		for(i=0;i<allStations.length;i++)
+			allStations[i].binExOn = value;
+	}
+	function randomPlus(value, ts){
+		for(i=0;i<allStations.length;i++)
+			allStations[i].randomPlusOn = value;
+	}
+	function journeyTime(value, ts){
+		for(i=0;i<allPackets.length;i++)
+			allPackets[i].journeyTime = value;
+	}"
+}
+ROUTE CP.binEx TO collisionScript.binEx
+ROUTE CP.randomPlus	TO collisionScript.randomPlus
+ROUTE CP.autoSensing TO	collisionScript.autoSensing
+ROUTE CP.journeyTime TO	collisionScript.journeyTime
+ROUTE addTimer.isActive	TO collisionScript.addMarker
+ROUTE removeTimer.isActive TO collisionScript.removeMarker
+ROUTE clock.fraction_changed TO	collisionScript.networkCycle
+

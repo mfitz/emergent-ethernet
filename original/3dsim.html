@@ -1,0 +1,384 @@
+<HTML>
+
+<HEAD>
+<TITLE>Emergent Model of Ethernet by Michael Fitzmaurice</TITLE>
+<META content="text/html; charset=windows-1252" http-equiv=Content-Type>
+<META content="Michael Fitzmaurice" name=Author>
+<META content="Animated Ethernet Simulation in VRML, Emergent Behaviour, Emergent Modelling, LAN, 3D, Virtual Reality" name=Keywords>
+<META name="description" content="An animated, 3-Dimensional, Virtual Reality model of a CSMA/CD Ethernet, incorporating emergent behaviour. Developed by Michael Fitzmaurice">
+</HEAD>
+
+<BODY background="" link=#0000ff>
+<HR>
+</FONT><B><FONT size=5>
+<P align=center>3D Emergent Model of Ethernet</P></FONT>
+<P></P>
+<HR>
+<B><FONT size=5>
+<P align=justify>Contents</P>
+<P align=center></P></FONT></FONT><FONT size=3>
+<P align=justify></P><A href="#1">1 – Introduction</A>
+<BR><A href="#2">2 – Basic Ethernet Concepts</A>
+<BR><A href="#3">3 – Simulation Assumptions</A>
+<BR><A href="#4">4 – Simulation Instructions</A>
+<BR><A href="#5">5 – User Options</A>
+<BR><A href="#6">6 – Emergent Behaviour</A>
+<BR><A href="#7">7 – Performance Issues</A>
+<BR><A href="#8">8 – Enter the Simulation</A>
+<BR><A href="#9">9 – Ethernet Links</A>
+<BR></B></B><BR>
+<HR>
+
+<P><FONT size=5><STRONG><A name=1>1 - Introduction</STRONG></FONT></P>
+<P>The aim of this project was to create a 3D, Virtual Reality animated 
+simulation of an Ethernet PC network. This was seen as a suitable platform for 
+emergent behaviour, whereby a complex, unpredictable set of system behaviours 
+would arise from the interaction of several individual objects, each one obeying 
+the same set of rules. 
+<P>The simulation was intended to be used as both a teaching aid, helping the 
+user to understand the important features of Ethernet (particularly CSMA/CD), 
+and a model which can be used to assess network behaviour and performance under 
+different circumstances (e.g. different backoff strategies). 
+<HR>
+
+<P><FONT size=5><STRONG><A name=2>2 - Basic Ethernet 
+Concepts</STRONG></FONT></P>
+<P>Ethernet is the most popular technology currently in use in Local Area 
+Networks (LANs). It is defined by the IEEE 802.3 standard, which covers not only 
+specifications for such areas as medium attachment and physical signalling, but 
+also and in particular the multiple access methods for accessing a shared 
+transmission medium. It is these rules which are of relevance to this 
+simulation. 
+<P>Ethernet systems connect multiple devices to a shared medium, which can be 
+thought of as the network "backbone" cable. The devices communicate via 
+broadcast signal, i.e. a message transmitted by one device is received by all 
+other devices on the network. Addressing information contained within the 
+"packets" of data inform a device whether an incoming message is intended for 
+that device or not. If the address differs from the address of the receiving 
+node, the message is immediately discarded without being passed up the protocol 
+hierarchy. 
+<P>All nodes on the network are therefore capable of communicating with any/all 
+other nodes, via the common medium. Since there is no centralised control of 
+access to this medium, in contrast to systems such as token ring, the rules 
+governing which node can use the medium at any given time are the distinguishing 
+feature of Ethernet. For Half-Duplex Ethernet, these rules are defined by the 
+CSMA/CD (Carrier Sense Multiple Access with Collision Detection) protocol. This 
+protocol defines the behaviour of the network at the OSI layer 2 (the Data Link 
+layer), or more specifically, the Medium Access Control (MAC) layer. 
+<P>CSMA/CD requires that all nodes on the network must "listen" to the network 
+before they transmit, in order to determine whether or not the medium is 
+currently in use, hence the term "Carrier Sense". If the network is busy, they 
+may not transmit. Once the network is free, every connected node has an equal 
+opportunity to use it, hence "Multiple Access". In practice, a "contention time" 
+exists, whereby a node may begin to transmit, believing the network to be free. 
+In fact, another node may have already begun to transmit at this point. However, 
+the original transmission may not have reached all points on the network, since 
+the first bits of a transmitted message do not reach all nodes simultaneously. 
+<P>This leads to the possibility of packets of data "colliding" on the network. 
+CSMA/CD dictates that all nodes on the network are able to sense when a 
+collision has occurred ("Collision Detection"). In such a case, the two 
+transmitting nodes cease transmission immediately. All other nodes are aware of 
+the incomplete nature of the messages and discard them. The two contending 
+devices reschedule their transmissions using a "backoff" algorithm. Essentially, 
+the nodes each choose a random time interval to schedule retransmission of their 
+packet. Several different backoff strategies can be selected in the simulation 
+included here, details of which can be found in <A 
+href="#5">Section 5</A>. Collision and 
+retransmission are normal occurrences on an Ethernet. 
+<P>As network traffic increases, collisions become more frequent, hence packet 
+delays increase sharply. It is therefore not possible to guarantee a maximum 
+waiting time using Ethernet, and it is generally accepted that average network 
+load should not exceed 30 - 40 %. Ethernet is an extremely effective way to 
+handle networks characterised by bursts of data, rather than a steady flow. To 
+summarise the important points of Ethernet/CSMA-CD with regard to this project, 
+we may think of CSMA/CD as comprising the following 4 sub-activities: 
+<UL>
+  <LI>Carrier Sensing (listen before talking)
+  <LI>Broadcast Transmission 
+  <LI>Collision Detection (listen while talking) 
+  <LI>Backoff Algorithm </LI></UL>
+<HR>
+
+<P><FONT size=5><STRONG><A name=3>3 - Simulation Assumptions</STRONG></FONT></P>
+<DIR>
+<OL>
+  <LI>The network topology consists of 2 PCs and a server, arranged in a simple 
+  bus (see Figure 1, below) 
+  <LI>Each station has 5 messages, which will be broadcast at the earliest 
+  opportunity 
+  <LI>All messages are exactly 1 packet in length 
+  <LI>All messages are to be broadcast to the entire network 
+  <LI>Packets travel at a constant speed 
+  <LI>Stations compete for use of the common medium using rules based on 
+  CSMA/CD, as outlined in <A href="#2">Section 2</A> 
+  <LI>Transmissions from different stations are identifiable by different 
+  coloured packets 
+  <LI>Timeframes within the simulation will be measured in seconds, as opposed 
+  to the microseconds of a real Ethernet </LI></OL></DIR>
+<P align=center><STRONG>Figure 1 - Network topology</STRONG> 
+<CENTER><IMG src="network.gif"></CENTER>
+<HR>
+
+<P><FONT size=5><STRONG><A name=4>4 - Simulation 
+Instructions</STRONG></FONT></P>
+<P>The simulation begins as soon as the browser loads the VRML file. In order to 
+restart or run additional simulations, the user can use their browser's 
+"Refresh" button. The simulation unfolds as each station on the network changes 
+from one state to another. The user is able to determine the state of the 
+simulation or any given station by observing the following factors: 
+<UL>
+  <LI><STRONG>The "Status Lights" on top of the station.</STRONG> <BR>These are 
+  2 lightbulbs, one green and one amber, which cannot both be illuminated at the 
+  same time. When the amber light is on, the station has messages to transmit, 
+  but is sensing the network to determine whether or not it is currently busy. 
+  The station will remain in this state until the network becomes quiet (or at 
+  least until the station <EM>believes</EM> the network to be quiet). When a 
+  station believes the network to be quiet, or when it completes a backoff 
+  following a collision, it will begin a transmission, and the green light will 
+  be switched on. The green light remains on until the packet is successfully 
+  broadcast, or until the packet is involved in a collision, whereby 
+  transmission will cease immediately. 
+  <P>If neither light is on, the station can be in one of 2 states: 
+  <OL>
+    <P>
+    <LI>Backoff, following a collision, in which case the backoff counter (see 
+    explanation below) will be active 
+    <LI>Inactive, having completed transmission of all 5 of its messages, in 
+    which case the message counter (see below) will read 0 
+    <P></P></LI></OL>Figure 2, below, shows a busy network with all 3 stations in 
+  different states. The PC nearest the user is in the midst of a transmission, 
+  hence its green light is illuminated and we can see its packets (the orange 
+  spheres) travelling along the network. The PC in the middle of the network is 
+  in backoff following a collision, hence both its status lights are switched 
+  off. The server at the far end of the network is sensing the network to 
+  determine whether or not it is busy, therefore its amber light is on. 
+  <P align=center><STRONG>Figure 2 - An active network</STRONG> 
+  <CENTER><IMG src="views.gif"></CENTER>
+  <P></P>
+  <P><STRONG></P>
+  <LI>The "Backoff Counter" above the station.</STRONG> <BR>This is a bright red 
+  number above the station that represents the backoff time chosen by a station 
+  follwing its involvement in a collision. The counter counts down from the 
+  backoff time to 0, enabling the user to see the size of the backoff chosen, 
+  and to be aware of when a station is about to exit backoff and begin 
+  retransmission. When the countdown reaches 0, retransmission will be attempted 
+  and the station will no longer be in backoff. A station is only in backoff 
+  when its backoff counter is active. The backoff counter is useful for 
+  observing the effects of different backoff strategies (see <A href="#5">Section 5</A>). Figure 3, below, 
+  shows 2 PCs in backoff following a collision. The PC on the left will attempt 
+  retransmission first, since its Backoff counter will reach 0 before that of 
+  its neighbour. 
+  <P align=center><STRONG>Figure 3 - Stations in backoff</STRONG> 
+  <CENTER><IMG src="pcbackoff.gif"></CENTER>
+  <P></P>
+  <P><STRONG></P>
+  <LI>The "Message Counter" on the front of the station.</STRONG> <BR>This is a 
+  large grey number which displays the number of messages a station has left to 
+  transmit. When the counter reaches 0, the station has completed all its 
+  transmissions, and will become inactive. In Figure 3, above, both stations 
+  have yet to complete a successfull transmission, hence their message counters 
+  both display 5. All stations begin the simulation with 5 messages to transmit. 
+
+  <P><STRONG></P>
+  <LI>The "Scoreboard" behind the network.</STRONG> <BR>The Scoreboard offers 
+  the user data generated by the simulation, and is updated in real-time as the 
+  simulation progresses. Figure 4 ,below, shows a screen shot of the scoreboard 
+  taken during the early stages of a simulation. 
+  <P align=center><STRONG>Figure 4 - The Scoreboard</STRONG> 
+  <CENTER><IMG src="scoreboard.gif"></CENTER>
+  <P></P>The 4 fields of the scoreboard are as follows: 
+  <P>
+  <OL>
+    <LI><STRONG>No. collisions:</STRONG> This records the total number of packet 
+    collisions to date 
+    <LI><STRONG>Messages sent:</STRONG> This represents the total number of 
+    messages successfully broadcast so far 
+    <LI><STRONG>Attempts/packet:</STRONG> The current average number of attempts 
+    required to successfully broadcast a packet, based on the number of 
+    successful transmissions so far 
+    <LI><STRONG>Duration (secs):</STRONG> The duration of the simulation so far, 
+    in seconds </LI></OL>
+  <P><STRONG></P>
+  <LI>The "Options Panel".</STRONG> <BR>The Options Panel enables the user to 
+  view the current configuration of the simulation (e.g which backoff strategy 
+  is presently in use, what the current speed setting is, etc.). The current 
+  option is the one with an active red light next to it. The options panel can 
+  be viewed by clicking the red "OPTIONS" button that is always present in the 
+  bottom left-hand corner of the screen. Further details regarding the meaning 
+  of the different options can be found in <A 
+  href="#5">Section 5</A>. Figure 5, below, 
+  shows the Options Panel. 
+  <P align=center><STRONG>Figure 5 - The Options Panel</STRONG> 
+  <CENTER><IMG src="bigoptions.gif"></CENTER>
+  <P></P>
+  <P><STRONG></P>
+  <LI>The "Collision Marker".</STRONG> <BR>The Collision Marker is a flashing 
+  red sphere that marks a point on the network where a packet collision has just 
+  occurred. The Collision Marker is visible for 1.5 seconds following a 
+  collision. Collisions also generate a sound, enabling the user to track packet 
+  collisions more easily. Sounds are also generated as a station "celebrates" a 
+  successful transmission. Figure 6, below, shows a close-up of the spot where a 
+  collision has just occurred. 
+  <P align=center><STRONG>Figure 6 - The aftermath of a collision</STRONG> 
+  <CENTER><IMG src="collision.gif"></CENTER>
+  <P></P></LI></UL>
+<HR>
+
+<P><FONT size=5><STRONG><A name=5>5 - User Options</STRONG></FONT></P>
+<P>The Options Panel illustrated in Figure 5 is the means by which the user 
+affects the behaviour of the simulation. There are 3 categories which can be 
+customised: 
+<UL>
+  <LI><STRONG>CARRIER SENSING: Automatic / Manual</STRONG> <BR>The default value 
+  is manual carrier sensing, which means that the user is responsible for 
+  informing the stations when the network is quiet. When a station has its amber 
+  light switched on, it will remain in that state until the user forces it to 
+  transmit. Following collisions, stations will backoff and retransmit 
+  automatically. Manual carrier sensing is a useful tool to enable the user 
+  exert more control over the simulation (e.g. which stations contend with each 
+  other and when they do so). This also simplifies the simulation and thus helps 
+  students to understand the principles of backoff. When the cursor moves over a 
+  station, it will change to a round shape, indicating the presence of a touch 
+  sensor. When the mouse is clicked in this position, the station will begin a 
+  transmission, assuming it has messages left to send. 
+  <P>Automatic carrier sensing mimics real Ethernet, in that stations are 
+  themselves responsible for determining whether or not the network is busy when 
+  they are waiting to transmit. When this option is selected, the user needs to 
+  take no part in the simulation, other than to observe. This option allows 
+  fully emergent behaviour. 
+  <P></P>
+  <LI><STRONG>SIMULATION SPEED: 1 - Slow / 2 - Fast</STRONG> <BR>The default 
+  setting is slow, which gives a packet speed of 40cms/second. The fast option 
+  gives a packet speed of 66cms/second. Packet speed and the time taken to sense 
+  the carrier are the only aspects of the simulation affected by the speed 
+  setting. The range of initial random backoff times is not decreased when speed 
+  is increased. The reason for this is to enable the user to reduce the duration 
+  of the simulation (since stations are able to complete a broadcast more 
+  quickly and backoff times are unaffected, packets are less likely to collide). 
+  The reasons for offering a slow packet speed are: 
+  <P>
+  <UL>
+    <LI>To cater for slower PCs and older systems, which may suffer performance 
+    problems at the higher speed 
+    <LI>To facilitate user comprehension of the simulation by making it easier 
+    for the human eye and mind to track the changing states of the simulation 
+    </LI></UL>
+  <P></P>
+  <LI><STRONG>BACKOFF STRATEGY: Binary Exponential / Random / Random 
+  Plus</STRONG> <BR>The default value is Binary Exponential. The 3 strategies 
+  are explained below: 
+  <P>
+  <UL>
+    <LI><STRONG>Binary Exponential</STRONG> <BR>When 2 stations are involved in 
+    a collision, they each immediately cease transmission and pick a random 
+    floating point number between 0 and 10. They then wait for that number of 
+    seconds before attempting to retransmit the message. If the same message is 
+    involved in a second collision, the station doubles the backoff time from 
+    the original collision and waits for that period. With each successive 
+    collision involving that packet, the backoff time is set to double the 
+    previous backoff. In this way, the stations adjust automatically to busy 
+    traffic conditions, since transmissions will be made less frequently as 
+    backoff times increase. The initial backoff resulting from the first 
+    collision is randomly determined, each successive collision will result in a 
+    predictable backoff period. Relatively long backoff periods (e.g. in excess 
+    of 200 seconds) are possible. This strategy generally produces the lowest 
+    number of collisions of the 3 options. 
+    <P></P>
+    <LI><STRONG>Random</STRONG> <BR>The backoff following an initial collision 
+    is determined the same way as with Binary Exponential, i.e. chosen randomly 
+    from the range of 0 to 10. However, the crucial difference is that with each 
+    successive collision, the station involved simply picks another random 
+    backoff between 0 and 10 seconds, regardless of the number of collisions 
+    that packet has already been involved in. This strategy generally produces 
+    the highest number of collisions of the 3 choices. 
+    <P></P>
+    <LI><STRONG>Random Plus</STRONG> <BR>Random Plus dictates that backoff times 
+    are randomly assigned with each collision, as with the previous option. The 
+    important difference is that the range from which the random number is 
+    picked is increased following each successive collision of a particular 
+    packet. The initial backoff is chosen from the range 0 to 10. Following a 
+    second collision, the backoff is selected randomly from the range 0 to 14, 
+    and the upper limit of the range is increased by 4 with each successive 
+    collision thereafter. This means that longer backoff times are possible with 
+    successive collisions, although not guaranteed. </LI></UL></LI></UL>Options can 
+be changed at any point during the simulation, although changes to the backoff 
+strategy will only be enforced when the next collision occurs, i.e. any station 
+in backoff will complete the entirety of their remaining backoff period as 
+determined by the previous strategy. 
+<P>In addition to the options available from the Options Panel, the user is also 
+offered a list of varied viewpoints from which to observe the simulation. This 
+list is accessed by mouse clicking the control on the extreme left of the Cosmo 
+Player console. The user can then select the viewpoint of their choice, and will 
+be transported to the relevant location in the VRML world. The viewpoint list is 
+visible in the lower left of Figure 2, above. 
+<HR>
+
+<P><FONT size=5><STRONG><A name=6>6 - Emergent Behaviour</STRONG></FONT></P>
+<P>The simulation exhibits emergent behaviour, i.e. complex behaviour derived 
+from the interaction of simpler behaviours. A by-product of this emergent 
+behaviour is the uniqueness of each run of the simulation. Whilst we can predict 
+that each station will always complete all of its broadcasts, given enough time, 
+it is impossible to predict when and how. The rules governing the behaviour of 
+each station on the network are always the same, and will always be obeyed, but 
+the resulting patterns of system behaviour are unpredictable. 
+<P>This phenomenon is best observed by running the simulation several times, one 
+after another, with the same configuration. The Scoreboard will testify that the 
+behavioural patterns are different with each run. In addition to the data output 
+by the Scoreboard, there will also be differences in the order in which the 
+stations complete all their broadcasts. I have prepared a form with which the 
+user can record these data, available by clicking <A 
+href="testform.html">here</A> and then printing from 
+within the browser. The user can also observe the behavioural effects of 
+altering the configuration at any point during a simulation. 
+<HR>
+
+<P><FONT size=5><STRONG><A name=7>7 - Performance Issues</STRONG></FONT></P>The 
+system was developed on a PentiumII 400Mhz system, with 64MB RAM and a 16MB 
+Graphics card with 3D Acceleration. Equivalent or more powerful machines will 
+produce the best performance in terms of responsiveness, smoothness of 
+animation, etc. Older systems should still be able to use the simulation. A few 
+tips to maximise performance: 
+<P>
+<UL>
+  <LI>Select the slowest simulation speed from the Options Panel 
+  <LI>Close any other applications you have running, to free up as much memory 
+  as possible 
+  <LI>Always close the Options Panel when not in use 
+  <LI>Reducing the size of the Browser window enables faster rendering and 
+  performance </LI></UL>
+<HR>
+
+<P><FONT size=5><STRONG><A name=8>8 - Enter the Simulation</STRONG></FONT></P>In 
+order to view this simulation, you must have a VRML client plugged into your 
+browser. If you don't already have this facility, you can download Cosmo Player, 
+the VRML browser I use, from this address: 
+<P>
+<DIR><A 
+href="http://www.karmanaut.com/cosmo/player/">http://www.karmanaut.com/cosmo/player/</A></DIR>
+<P>The download is quite small (about 150KB zip), very easy to install, and free of charge. If you 
+already have a VRML client <A href="network.wrl"><FONT size=3><STRONG>CLICK HERE TO ENTER THE SIMULATION.</A></FONT></STRONG> 
+<HR>
+
+<P><FONT size=5><STRONG><A name=9>9 - Ethernet Links</STRONG></FONT></P>If you 
+want to find out more about Ethernet, the following links should be useful 
+<P><A 
+href="http://www.yale.edu/pclt/COMM/ETHER.HTM">http://www.yale.edu/pclt/COMM/ETHER.HTM</A> 
+
+<P><A 
+href="http://www.jct.ac.il/special/tutorial/networking/et.html">http://www.jct.ac.il/special/tutorial/networking/et.html</A> 
+
+<P><A 
+href="http://www.msic.com/technical/network_protocol/ethernet_links.shtml">http://www.msic.com/technical/network_protocol/ethernet_links.shtml</A> 
+
+<P><A 
+href="http://www.professional.ch/networking/networking_ethernet_tutorial.asp">http://www.professional.ch/networking/networking_ethernet_tutorial.asp</A> 
+
+<!--<P><A 
+href="http://www.pinacor.com/network/fund/ethernet.asp">http://www.pinacor.com/network/fund/ethernet.asp</A>--> 
+
+<P><A 
+href="http://www.techfest.com/networking/lan/ethernet3.htm">http://www.techfest.com/networking/lan/ethernet3.htm</A> 
+
+<HR>
+Michael Fitzmaurice, August 2000 
+</FONT></BODY></HTML>

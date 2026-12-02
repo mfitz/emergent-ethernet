@@ -1,0 +1,75 @@
+#VRML V2.0 utf8
+
+#This file defines the prototype for a transceiver object, which can be placed
+#on a computer network
+
+#Michael Fitzmaurice, July 2000
+
+PROTO transceiver [
+	exposedField SFString name ""
+	exposedField SFVec3f deliveryAddress 0 0 0
+	exposedField MFNode packets []
+	exposedField SFBool	canTransmit FALSE 
+]
+{
+PROTO properties [
+	exposedField SFString name ""
+	exposedField SFVec3f deliveryAddress 0 0 0
+	exposedField MFNode	packets []
+	exposedField SFBool	canTransmit FALSE
+]
+{
+	Transform	{}
+}
+Group {
+	children [
+		DEF	props properties {
+			name IS	name 
+			deliveryAddress	IS deliveryAddress
+			packets IS packets
+			canTransmit	IS canTransmit
+		}
+		DEF	packetHolder Transform {
+			children IS	packets
+		}
+		DEF	dummy Transform	{
+			children [
+				#Transceiver Box (physical geometry of)
+				DEF transceiver_transformer Transform {
+					translation	IS deliveryAddress
+					children [
+						Shape {
+							appearance Appearance {
+								material Material {diffuseColor	0.75 0.75 0.75}
+							}
+							geometry Box {size 0.1 0.05 0.05}
+						}
+					]
+				}
+			]
+		}
+	]
+}
+
+DEF	transceiverScript Script {
+	field SFNode props USE props
+	field SFNode packetHolder USE packetHolder
+	url	"javascript:
+	function initialize(){
+		//print('----------------------------------');
+		//print('Name: '+props.name);
+		//print('Address: '+props.deliveryAddress);
+		for(i=0;i<props.packets.length;i++)
+		{
+			packetHolder.children[i] = props.packets[i];
+		}
+		//print('packetHolder kids: '+packetHolder.children);
+	}"	
+}
+
+}
+#---------------End of transceiver PROTO-----------------------------
+#transceiver	{
+#	name "T1"
+#	deliveryAddress	0 0 9
+#}

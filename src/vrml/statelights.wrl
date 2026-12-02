@@ -1,0 +1,163 @@
+#VRML V2.0 utf8
+
+#This file defines a set of 2 lights which can be used to indicate the state of
+#any node on the network :- Amber (Waiting to transmit) or Green (currently 
+#transmitting). 
+
+#Michael Fitzmaurice, July 2000 
+
+#Interface for statelights
+PROTO statelights [
+	eventIn SFBool	greenOn
+	eventIn SFBool	amberOn
+	exposedField SFFloat brightness 0.2
+]
+#Definition of statelights
+{
+	#First, define a PROTO for one light
+	PROTO lightBulb [
+		exposedField SFColor color 0.8 0.8 0.8
+		exposedField SFColor emissiveColor 0 0 0
+		exposedField SFFloat intensity 0.2
+	]
+	{
+	Group {
+		children [
+			#The spherical head of the bulb
+			Shape {
+				geometry Sphere	{radius	0.025}
+				appearance Appearance {
+					material DEF caseMaterial Material {
+						diffuseColor IS	color
+						transparency 0.1
+						ambientIntensity IS	intensity
+						emissiveColor IS emissiveColor
+					}
+				}
+			}
+			#Base of light (metal stem of bulb)
+			Transform {
+				translation	0 -0.025 0
+				children [
+					Shape {
+						geometry Cylinder {
+							height 0.03
+							radius 0.015
+						}
+						appearance Appearance {
+							material Material {diffuseColor	0.75 0.75 0.75}
+						}
+					}
+				]
+			}		
+		]
+	}
+	}
+	#End of proto for single light-----------------------------------------
+
+	#Next, instantiate the light twice
+	Group {
+		children [
+			Transform {
+				translation	0 0 0.06
+				children [
+					DEF	amberLight lightBulb {
+						color 0.6 0.3 0
+					}
+				]
+			}
+			Transform {
+				translation	0 0 0.12
+				children [
+					DEF	greenLight lightBulb {
+						color 0 0.6 0
+					}
+				]
+			}
+		]
+	}
+
+	DEF	lightScript Script {
+		directOutput TRUE
+		eventIn	SFBool greenOn IS greenOn
+		eventIn	SFBool amberOn IS amberOn
+		field SFNode greenLight USE	greenLight
+		field SFNode amberLight USE	amberLight
+		field SFColor darkGreen 0 0.6 0
+		field SFColor lightGreen 0 0.9 0
+		field SFColor darkAmber 0.6 0.3 0
+		field SFColor lightAmber 0.9 0.5 0
+		field SFFloat lowIntensity 0.2
+		field SFFloat highIntensity 0.85
+		field SFColor noEmissive 0 0 0
+		field SFColor greenEmissive 0 0.8 0
+		field SFColor amberEmissive 0.8 0.4 0
+
+		url	"javascript:
+		function initialize(){
+			//print('Lights are Go!');
+		}
+		function greenOn(value, ts){
+			if(value)
+			{
+				greenLight.color = lightGreen;
+				greenLight.emissiveColor = greenEmissive;
+				greenLight.intensity = highIntensity;
+			}
+			else
+			{
+				greenLight.color = darkGreen;
+				greenLight.emissiveColor = noEmissive;
+				greenLight.intensity = lowIntensity;
+			}
+		}
+		function amberOn(value, ts){
+			if(value)
+			{
+				amberLight.color = lightAmber;
+				amberLight.emissiveColor = amberEmissive;
+				amberLight.intensity = highIntensity;
+			}
+			else
+			{
+				amberLight.color = darkAmber;
+				amberLight.emissiveColor = noEmissive;
+				amberLight.intensity = lowIntensity;
+			}
+		}"	 
+	}
+}
+#--------------Instantiate to test--------------------------
+Transform {
+	scale 4 4 4
+	translation	0 0 9
+	children [
+		DEF lights statelights	{}
+	]
+}
+Transform {
+	translation	-0.3 -0.2 9
+	children [
+		DEF	amberToucher TouchSensor {}
+		Shape {
+			geometry DEF switch Box	{size 0.1 0.1 0.05}
+		    appearance Appearance {
+				material Material {diffuseColor	1 0.5 0}
+			}
+		}
+	]
+}
+Transform {
+	translation	-0.6 -0.2 9
+	children [
+		DEF	greenToucher TouchSensor {}
+		Shape {
+			geometry USE switch
+		    appearance Appearance {
+				material Material {diffuseColor	0 1 0}
+			}
+		}
+	]
+}
+ROUTE amberToucher.isActive	TO lights.amberOn
+ROUTE greenToucher.isActive	TO lights.greenOn

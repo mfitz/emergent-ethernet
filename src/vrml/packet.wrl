@@ -1,0 +1,316 @@
+#VRML V2.0 utf8
+
+#This file defines a PROTO for a "packet" object, representing a data packet
+#that will travel around a computer network	in response to events generated
+#by the computers on the network and the network/environment itself.
+
+#Michael Fitzmaurice, July 2000
+
+#The interface to the packet PROTO
+PROTO packet [
+	exposedField SFVec3f packetTranslation 0 0 0
+	exposedField SFTime journeyTime 2
+	exposedField SFBool	movePacket FALSE
+	exposedField MFVec3f packetRoute []
+	exposedField MFNode	packetCopies []
+	exposedField SFNode	parentPacket NULL
+	exposedField MFNode	journeyStations []
+	exposedField SFBool	hasCollided FALSE
+	exposedField SFNode	owner NULL
+	exposedField SFColor packetColor 1 1 1
+	exposedField SFBool	daddy FALSE
+	exposedField SFString packetName ""
+	exposedField SFInt32 family 0
+	field SFString viewpointDescription ""
+	eventIn	SFFloat	networkCycle
+]
+#The definition of the packet PROTO
+{
+	PROTO Properties [
+		exposedField SFVec3f packetTranslation 0 0 0
+		exposedField SFTime journeyTime 1
+		exposedField SFBool	movePacket FALSE
+		exposedField MFVec3f packetRoute []
+		exposedField MFNode	packetCopies []
+		exposedField SFNode	parentPacket NULL
+		exposedField MFNode	journeyStations []
+		exposedField SFBool	hasCollided FALSE
+		exposedField SFNode	owner NULL
+		exposedField SFColor packetColor 1 1 1
+		exposedField SFBool	daddy FALSE
+		exposedField SFString packetName ""
+		exposedField SFInt32 family 0
+	]
+	{
+		Transform {}
+	}
+	
+	#The transform containing the packet itself - (moves the packet)
+	DEF	packetTran Transform {
+		translation	IS packetTranslation
+		children [
+			Shape {
+				appearance Appearance {
+					material Material {
+						diffuseColor IS packetColor
+						emissiveColor 0.3 0.3 0.3
+					}
+				}
+				geometry Sphere	{radius 0.025}
+			}
+			#A viewpoint from just behind the packet, allowing the user
+			#to follow an individual packet's progress around the network.
+			#This viewpoint will only be available if a name is supplied
+			#for it at instantiation time.
+			Viewpoint {
+				orientation	-0.07 0.98 0.13 2.25
+				position 0.15 0.125 -0.17
+				description	IS viewpointDescription
+			}
+		]
+	}
+	#A node to store all the properties (exposedFields) of this packet
+	#(to make them available for internal manipulation by script nodes)
+	DEF	properties Properties {
+		packetTranslation IS packetTranslation
+		journeyTime	IS journeyTime
+		movePacket IS movePacket
+		packetRoute	IS packetRoute
+		packetCopies IS	packetCopies
+		parentPacket IS	parentPacket
+		journeyStations	IS journeyStations
+		hasCollided	IS hasCollided
+		owner IS owner
+		packetColor	IS packetColor
+		daddy IS daddy
+		packetName IS packetName
+		family IS family
+	}
+	
+	#An interpolator to map between points on the current packetRoute
+	DEF packetMover PositionInterpolator {
+			key	[0	,	1]
+			keyValue IS	packetRoute
+	}
+	#A time sensor to drive the interpolator	
+	DEF packetClock TimeSensor {
+		cycleInterval 1
+	}
+	#A script to control the routing, stopping & starting of the packet
+	DEF	packetScript Script	{
+		directOutput TRUE
+		eventIn	SFFloat	networkCycle IS	networkCycle
+		field SFNode properties USE	properties
+		field SFInt32 legOfJourney 0
+		field SFNode packetClock USE packetClock
+		field SFNode packetMover USE packetMover
+		field SFBool xMovement FALSE
+		url	"javascript:
+		function initialize(){
+			//print('-----------------------------------------------');
+			//print('Name: '+properties.packetName);
+			//print('Owner name: '+properties.owner.name);
+			//print('Number of copies: '+properties.packetCopies.length);
+			//print('Parent packet: '+properties.parentPacket);
+			properties.packetTranslation = properties.owner.deliveryAddress;
+			//print('Translation after assignment: '+properties.packetTranslation);
+		}
+		function networkCycle(value, ts){
+			if(legOfJourney == 0)
+				properties.packetTranslation = properties.owner.deliveryAddress;
+			
+			if(properties.movePacket == FALSE)
+			{
+				if(packetClock.isActive)
+				{
+					packetClock.stopTime = ts;
+					if(properties.packetTranslation != properties.owner.deliveryAddress)
+						properties.packetTranslation = properties.owner.deliveryAddress;
+					//print(properties.packetName+' stopping at '+ts+'('+properties.packetTranslation+')');
+				}
+				legOfJourney = 0;
+				return; 
+			}
+			//if the packet has collided, stop it moving and return it to owner,
+			//then inform the pc/server which owns the head of this packet family
+			//to begin its backoff procedure
+			if(properties.hasCollided)
+			{
+				//print(properties.packetName+' hasCollided: '+properties.hasCollided);
+				properties.movePacket = FALSE;
+				properties.packetTranslation = properties.owner.deliveryAddress;
+				//if this packet has a parent packet, inform it of collision
+				if(properties.daddy == FALSE)
+				{
+					properties.parentPacket.hasCollided = TRUE;
+					properties.parentPacket.networkCycle = value;
+				}
+				//Return any copies (2nd generation packets) of this packet to their owners
+				for(i=0;i<properties.packetCopies.length;i++)
+				{
+					properties.packetCopies[i].movePacket = FALSE;
+					properties.packetCopies[i].packetTranslation = properties.packetCopies[i].owner.deliveryAddress;
+					properties.packetCopies[i].networkCycle = value;
+					//return any copies of copies (3rd generation packets) to their owners
+					for(j=0;j<properties.packetCopies[i].packetCopies.length;j++)
+					{
+						properties.packetCopies[i].packetCopies[j].packetTranslation = properties.packetCopies[i].packetCopies[j].owner.deliveryAddress;
+						properties.packetCopies[i].packetCopies[j].movePacket = FALSE;
+						properties.packetCopies[i].packetCopies[j].networkCycle = value;
+					}
+				}
+				//if the packet belongs to a pc or server, inform that station
+				//to begin its backoff procedure
+				if(properties.owner.canTransmit)
+				{
+					properties.owner.backoff = TRUE;
+				}
+				legOfJourney = 0;
+				properties.hasCollided = FALSE;
+				return;
+			}
+			//if the packet is supposed to be in transit			
+			if(properties.movePacket)
+			{
+				//if we have already completed the last leg of the journey
+				if(legOfJourney == properties.journeyStations.length)
+				{
+					packetClock.stopTime = ts;
+					properties.movePacket = FALSE;
+					//inform all copies to end their journeys if the chief
+					//packet has ended its journey (NB necessary for stations
+					//located in the middle of the network)
+					for(i=0;i<properties.packetCopies.length;i++)
+					{
+						properties.packetCopies[i].movePacket = FALSE;
+						properties.packetCopies[i].networkCycle = value;
+					}
+					//print(properties.packetName+' journey over');
+					legOfJourney = 0;
+					properties.packetTranslation = properties.owner.deliveryAddress;
+					return;
+				}
+				//send networkCycle value on to all copies of this packet, 
+				//to start their own scripts
+				var numberOfCopies = properties.packetCopies.length;
+				if(numberOfCopies>0)
+				{
+					for(i=0;i<numberOfCopies;i++)
+					{
+						//if the parent packet has reached the copy, start the copy
+						if(Math.abs(properties.packetTranslation.x - properties.packetCopies[i].packetTranslation.x) < 0.0001 && Math.abs(properties.packetTranslation.z - properties.packetCopies[i].packetTranslation.z) < 0.0001)
+						{
+							properties.packetCopies[i].movePacket = TRUE;
+							//print(properties.packetName+' starting '+properties.packetCopies[i].packetName);
+							//properties.packetCopies[i].networkCycle = value;
+						}
+						//if the copy is supposed to be moving, send it the current network cycle
+						if(properties.packetCopies[i].movePacket == TRUE)
+						{
+							properties.packetCopies[i].networkCycle = value;
+						}
+					}
+				}
+				
+				//if journey has not yet begun, set packetRoute, speed & start timer
+				if(legOfJourney == 0)
+				{
+					//properties.packetTranslation = properties.owner.deliveryAddress;
+					properties.packetRoute[0]=properties.owner.deliveryAddress;
+					properties.packetRoute[1]=properties.journeyStations[1].deliveryAddress;
+					var jt;
+					//if we are moving in the x plane, journey time is difference 
+					//between current x location and target x location
+					var xDifference = properties.packetRoute[1].x - properties.packetRoute[0].x
+					//if we are moving in the z plane, journey time is difference 
+					//between current z location and target z location
+					var zDifference = properties.packetRoute[1].z - properties.packetRoute[0].z
+					if(xDifference !=0)
+					{
+						xMovement = TRUE;
+						if(xDifference < 0)
+							jt = -xDifference;
+						else
+							jt = xDifference;
+					}
+					if(zDifference !=0)
+					{
+						xMovement = FALSE;
+						if(zDifference < 0)
+							jt = -zDifference;
+						else
+							jt = zDifference;
+					}
+					if(xDifference == 0 && zDifference == 0)
+						jt = 2;
+					//set the speed according to the users wishes, which
+					//will be passed to the packet via the journeyTime
+					//exposedField, when the user selects a simulation speed
+					packetClock.cycleInterval = jt*properties.journeyTime;
+					//print(properties.packetName+' journeyTime: '+properties.journeyTime);
+					packetClock.startTime = ts;
+					//print(properties.packetName+' Starting first loj at: '+ts);
+					legOfJourney = 1;
+				}
+				//If we have reached the end of the current stage of the journey
+				if((xMovement && properties.packetTranslation.x == properties.packetRoute[1].x) || (!xMovement && properties.packetTranslation.z == properties.packetRoute[1].z))
+				{
+					//stop the packet
+					//properties.movePacket = FALSE;
+					packetClock.stopTime  = ts;
+					packetMover.set_fraction = 0;
+					legOfJourney ++;
+					//if the current stage was the final stage, broadcast was successful
+					//(only needed if owner is a pc or server)
+					if(legOfJourney>=properties.journeyStations.length)
+					{
+						if(properties.owner.canTransmit == TRUE)
+							properties.owner.messageReceived = TRUE;	
+						properties.packetTranslation = properties.owner.deliveryAddress;
+						return;
+					}
+					else
+					{
+						properties.packetRoute[0]=properties.journeyStations[legOfJourney-1].deliveryAddress;
+						properties.packetRoute[1]=properties.journeyStations[legOfJourney].deliveryAddress;
+					}
+					
+					var jt;
+					//if we are moving in the x plane, journey time is difference 
+					//between current x location and target x location
+					var xDifference = properties.packetRoute[1].x - properties.packetRoute[0].x
+					//if we are moving in the z plane, journey time is difference 
+					//between current z location and target z location
+					var zDifference = properties.packetRoute[1].z - properties.packetRoute[0].z
+					if(xDifference !=0)
+					{
+						xMovement = TRUE;
+						if(xDifference < 0)
+							jt = -xDifference;
+						else
+							jt = xDifference;
+					}
+					if(zDifference !=0)
+					{
+						xMovement = FALSE;
+						if(zDifference < 0)
+							jt = -zDifference;
+						else
+							jt = zDifference;
+					}
+					//print(properties.packetName+' journeyTime: '+jt);
+					packetClock.cycleInterval = jt*properties.journeyTime;
+					packetClock.startTime = ts;
+				}
+				//restart the clock if it is inactive
+				if(packetClock.isActive == FALSE)
+					packetClock.startTime = ts;		
+			}
+			
+		}"
+	}
+	ROUTE packetClock.fraction_changed TO packetMover.set_fraction
+	ROUTE packetMover.value_changed	TO properties.packetTranslation
+}
+#end of packet proto definition-----------------------------------------------------------
+

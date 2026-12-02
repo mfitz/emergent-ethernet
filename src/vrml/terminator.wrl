@@ -1,0 +1,66 @@
+#VRML V2.0 utf8
+
+#This file defines the prototype for a terminator object, which can be placed
+#at the end a computer network backbone
+
+#Michael Fitzmaurice, July 2000
+
+PROTO terminator [
+	exposedField SFString name ""
+	exposedField SFVec3f deliveryAddress 0 0 0
+]
+{
+PROTO properties [
+	exposedField SFString name ""
+	exposedField SFVec3f deliveryAddress 0 0 0
+]
+{
+	Transform	{}
+}
+	
+DEF	dummy Transform	{
+	children [
+		#Terminator Box (physical geometry of)
+		DEF terminator_transformer Transform {
+			translation	IS deliveryAddress
+			children [
+				Shape {
+					appearance Appearance {
+						material Material {diffuseColor	0.75 0.75 0.75}
+					}
+					geometry Box {size 0.05 0.05 0.1}
+				}
+			]
+		}
+	]
+}
+DEF	props properties {
+	name IS	name 
+	deliveryAddress	IS deliveryAddress 
+}
+DEF	packetHolder Transform {
+	children []
+}
+DEF	terminatorScript Script {
+	field SFNode props USE props
+	field SFNode packetHolder USE packetHolder
+	url	"javascript:
+	function initialize(){
+		//print('----------------------------------');
+		//print('Name: '+props.name);
+		//print('Address: '+props.deliveryAddress);
+		//packetHolder.children[0] = props.packet;
+		//print('packetHolder kids: '+packetHolder.children);
+	}"
+}
+
+}
+#---------------End of transceiver PROTO-----------------------------
+#terminator	{
+#	name "Terminator1"
+#	deliveryAddress	0 0 9
+#}
+#terminator {
+#	name "Terminator2"
+#	deliveryAddress	1 0 9
+#}

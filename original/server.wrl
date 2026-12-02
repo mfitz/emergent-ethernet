@@ -1,0 +1,447 @@
+#VRML V2.0 utf8
+
+#This file defines the prototype for a server, which can be placed on a computer
+#network and has the same functionality as the PC prototype
+
+#Michael Fitzmaurice, July 2000
+
+#Reference to the statelights EXTERNPROTO, used here to indicate the PCs state
+EXTERNPROTO	statelights [
+	eventIn SFBool	greenOn 
+	eventIn SFBool	amberOn 
+	exposedField SFFloat brightness 
+]
+"statelights.wrl"
+
+#The interface for the server PROTO
+PROTO server [
+	exposedField SFString name ""
+	exposedField SFVec3f translation 0 0 0
+	exposedField SFBool	transmit FALSE
+	exposedField SFBool	waiting FALSE
+	exposedField SFBool	backoff FALSE
+	exposedField SFNode	packet NULL
+	exposedField SFInt32 noMessages 0
+	exposedField SFVec3f deliveryAddress 0 0 0
+	exposedField SFBool	messageReceived FALSE
+	exposedField SFBool	canTransmit TRUE
+	exposedField SFBool	binExOn TRUE
+	exposedField SFBool	randomPlusOn FALSE
+	exposedField SFBool	autoSense FALSE
+	exposedField SFBool	networkQuiet FALSE
+	eventIn	SFFloat	networkCycle
+]
+#The definition of the server PROTO
+{
+	PROTO Properties [
+		exposedField SFString name ""
+		exposedField SFVec3f translation 0 0 0
+		exposedField SFBool	transmit FALSE
+		exposedField SFBool	waiting FALSE
+		exposedField SFBool	backoff FALSE
+		exposedField SFNode	packet NULL
+		exposedField SFInt32 noMessages 0
+		exposedField SFVec3f deliveryAddress 0 0 0
+		exposedField SFBool	messageReceived FALSE
+		exposedField SFBool	canTransmit TRUE
+		exposedField SFBool	binExOn TRUE
+		exposedField SFBool	randomPlusOn FALSE
+		exposedField SFBool	autoSense FALSE
+		exposedField SFBool	networkQuiet FALSE
+	]
+	{
+		Transform {}
+	}
+	Group {
+		children [
+			DEF	properties Properties {
+				name IS	name
+				translation	IS translation
+				transmit IS	transmit
+				waiting	IS waiting
+				backoff	IS backoff
+				packet IS packet
+				noMessages IS noMessages
+				deliveryAddress	IS deliveryAddress
+				messageReceived	IS messageReceived
+				canTransmit	IS canTransmit
+				binExOn	IS binExOn
+				autoSense IS autoSense
+				networkQuiet IS	networkQuiet
+				randomPlusOn IS	randomPlusOn
+			}
+			DEF	packetHolder Transform {
+				children []
+			}
+			#Main tower of server, including CD & floppy drives
+			Transform {											  
+				translation	IS translation
+				children [
+					Shape {
+						appearance DEF black Appearance	{
+							material Material {diffuseColor	0.35 0.35 0.35}
+						}
+						geometry Box {size 0.15 0.4 0.25}
+					}
+					#Text displayed on screen
+					DEF textTran Transform {
+						translation	 -0.04 -0.14 0.13
+						children [
+							Shape {
+								appearance Appearance {
+									material Material {diffuseColor	0.75 0.75 0.75}
+								}
+								geometry DEF text Text {
+									string ""
+									fontStyle FontStyle	{
+										size 0.175
+										style "BOLD"
+									}
+								}	
+							}
+						]
+					}
+					#Backoff countdown over machine
+					DEF countdown Transform {
+						translation	-0.02 0.28 0.06
+						rotation 1 0 0 -0.15
+						children [
+							Shape {
+								appearance Appearance {
+									material Material {
+										diffuseColor	0.75 0 0
+										emissiveColor 0.4 0.2 0.2
+									}
+								}
+								geometry DEF countText Text {
+									string ""
+									fontStyle FontStyle	{
+										size 0.1
+										#style "BOLD"
+									}
+								}	
+							}
+						]
+					}
+					#State indicator lights
+					Transform {
+						translation	0 0.24 -0.1
+						children [
+							DEF	statusLights statelights {}
+						]
+					}
+					#Connection to network (Transceiver Cable)
+					Transform {
+						rotation 1 0 0 1.57
+						translation	0 -0.175 -0.25
+						children [
+							Shape {
+								appearance DEF grey Appearance {
+									material Material {diffuseColor	0.75 0.75 0.75}
+								}
+								geometry Cylinder {
+									radius 0.01
+									height 0.3
+								}
+							}
+						]
+					}
+					#CD Drive
+					Transform {
+						translation	0 0.15 0.03
+						children [
+							DEF drive_slot Shape {
+								appearance DEF darker Appearance {
+									material Material {diffuseColor	0.55 0.55 0.55}
+								}
+								geometry Box {size 0.09 0.03 0.2}
+							}
+							#Tray of CD Drive
+							Transform {
+								translation	0 0.005 0.001
+								children [
+									 Shape {
+										appearance USE grey
+										geometry Box {size 0.08 0.01 0.2}
+									}
+								]
+							}
+							#CD Drive buttons
+							Transform {
+								translation	0.03 -0.01 0.05
+								children [
+									DEF button Shape {
+										appearance USE grey
+										geometry Box {size 0.01 0.005 0.11}
+									}
+									Transform {
+										translation	-0.015 0 0
+										children USE button
+									}
+
+								]		
+							}
+						]			
+					}
+					#Empty CD drive slot
+					Transform {
+						translation	0 0.1 0.03
+						children USE drive_slot
+					}
+					#Floppy drive
+					Transform {
+						translation	-0.015 0.015 0.03
+						children [
+							DEF floppy_slot Shape {
+								appearance USE darker
+								geometry Box {size 0.06 0.02 0.2}
+							}
+							#Slot for floppy disc
+							Transform {
+								translation	0 0.003 0.001
+								children [
+									Shape {
+										appearance USE grey
+										geometry Box {size 0.05 0.005 0.2}
+									}
+								]
+							}
+							#Eject button
+							Transform {
+								translation	0.015 -0.005 0.05
+								children USE button
+							}
+						]
+					}
+					#On/Off button
+					Transform {
+						translation	0.035 0 0.13
+						children [
+							Shape {
+								appearance Appearance {
+									material Material {diffuseColor	0.6 0.1 0.1}
+								}
+								geometry Box {size 0.02 0.02 0.005
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+	#TimeSensor to control the backoff period
+	DEF backoffTimer TimeSensor	{}
+
+	#TimeSensor to control carier sensing
+	DEF	carrierSensor TimeSensor {}
+	
+	#Script to control the behaviour of the server
+	DEF	serverScript Script	{
+		directOutput TRUE
+		eventIn	SFFloat	networkCycle IS networkCycle
+		field SFNode properties USE	properties
+		field SFNode statusLights USE statusLights
+		field SFNode packetHolder USE packetHolder
+		field SFNode text USE text
+		field SFNode textTran USE textTran
+		field SFNode backoffTimer USE backoffTimer
+		field SFNode carrierSensor USE carrierSensor
+		field SFNode countText USE countText
+		field SFBool inBackoff FALSE
+		field SFInt32 currentMessage 0
+		field SFBool nowSensing FALSE
+		field SFInt32 addToRandom 0
+		url	"javascript:
+		function initialize(){
+			//print('---------------------------------');
+			//print(properties.name);
+			//print('Position: '+properties.translation);
+			//print('Packet: '+properties.packet);
+			//print('No. Messages: '+properties.noMessages);
+			properties.deliveryAddress[0] = properties.translation[0];
+			properties.deliveryAddress[1] = properties.translation[1]-0.175;
+			properties.deliveryAddress[2] = properties.translation[2];
+			messages = new Number(properties.noMessages);
+			if(messages.toString().length>1)
+				textTran.translation[0] = -0.08;
+			text.string[0] = messages.toString();
+			//print('Delivery Address: '+properties.deliveryAddress);
+			//if(properties.packet != NULL)
+			packetHolder.children[0] = properties.packet;
+			//print('packetHolder kids: '+packetHolder.children);
+		}
+		function networkCycle(value, ts){
+			//check if any messages are waiting to be sent.
+			if(properties.transmit == FALSE && properties.backoff == FALSE && properties.noMessages>0)
+				properties.waiting = TRUE;
+
+			if(properties.noMessages == 0)
+			{
+				//transmit = FALSE;
+				return;
+			}
+			//if a transmission from this machine has collided
+			if(properties.backoff)
+			{
+				//update the backoff countdown
+				countText.string[0] = (Math.round((backoffTimer.cycleInterval-(backoffTimer.fraction_changed*backoffTimer.cycleInterval)))).toString();
+				//if we have already attempted to send this message,
+				//double the backoff time (if the current backoff
+				//strategy is 'binary exponential')
+				if(properties.binExOn && properties.noMessages == currentMessage && inBackoff == FALSE)
+				{
+					backoffTimer.cycleInterval *=2;
+					backoffTimer.fraction_changed = 0;
+					backoffTimer.startTime = ts;
+					inBackoff = TRUE;
+				}
+				//if we have already attempted to send this message,
+				//increase the range of random backoffs	(if the current backoff
+				//strategy is 'random plus')
+				if(properties.randomPlusOn && properties.noMessages == currentMessage && inBackoff == FALSE)
+				{
+					backoffTimer.cycleInterval = Math.random()*(10+addToRandom);
+					backoffTimer.fraction_changed = 0;
+					backoffTimer.startTime = ts;
+					inBackoff = TRUE;
+					addToRandom += 4;
+					//print(properties.name+' new random range: '+(10+addToRandom));
+				}
+				else
+				{
+					currentMessage = properties.noMessages
+			
+					properties.transmit = FALSE;
+					if(backoffTimer.isActive == FALSE && inBackoff == FALSE)
+					{
+						inBackoff = TRUE;
+						backoffTimer.cycleInterval = Math.random()*10;
+						backoffTimer.fraction_changed = 0;
+						backoffTimer.startTime = ts;
+					}
+			
+					if(inBackoff && backoffTimer.fraction_changed == 1)
+					{	
+						properties.backoff = FALSE;
+						properties.transmit = TRUE;
+						inBackoff = FALSE;
+					}
+				}
+			}
+			//If transmission is required, instruct the data packet to start
+			//its journey and continue for the duration of the broadcast
+			if(properties.transmit)
+			{
+				properties.waiting = FALSE;
+				properties.packet.movePacket = TRUE;
+				properties.packet.networkCycle = value;
+			}
+			else
+			{
+				properties.packet.movePacket = FALSE;
+				properties.packet.networkCycle = value;
+			}
+			//If the network is busy, disable transmission
+			if(properties.waiting)
+			{
+				properties.transmit = FALSE;
+				if(properties.autoSense)
+				{
+					//if the network is quiet
+					if(properties.networkQuiet && nowSensing == FALSE)
+					{
+						carrierSensor.cycleInterval = (properties.packet.journeyTime)+0.5;
+						carrierSensor.fraction_changed = 0;
+						carrierSensor.startTime = ts;
+						nowSensing = TRUE;
+					}
+					//if sensing is complete, begin transmission
+					if(nowSensing && carrierSensor.fraction_changed == 1)
+					{
+						nowSensing = FALSE;					
+						properties.transmit = TRUE;
+					}
+				}
+
+			}
+			//If a message has been successfully broadcast, decrement the number
+			//of messages waiting to be transmitted
+			if(properties.messageReceived)
+			{
+				properties.transmit = FALSE;
+				properties.noMessages--;
+				addToRandom = 0;
+				//change the screen display to reflect new no. waiting messages
+				//if(properties.noMessages.toString().length>1)
+				//	textTran.translation[0] = -0.08;
+				text.string[0] = properties.noMessages.toString();
+				properties.messageReceived = FALSE;
+			}
+			//reset the status lights to reflect the current status
+			statusLights.greenOn = properties.transmit;
+			statusLights.amberOn = properties.waiting;
+		}"
+	}
+}
+#---------End of server PROTO------------------------------------------------
+#EXTERNPROTO	packet [
+#	exposedField SFVec3f packetTranslation
+#	exposedField SFTime journeyTime 
+#	exposedField SFBool	movePacket 
+#	exposedField MFVec3f packetRoute
+#	exposedField MFNode	packetCopies 
+#	exposedField SFNode	parentPacket 
+#	exposedField MFNode	journeyStations 
+#	exposedField SFBool	hasCollided 
+#	exposedField SFNode	owner 
+#	exposedField SFColor packetColor 
+#	field SFString packetName 
+#	field SFString viewpointDescription 
+#	eventIn	SFFloat	networkCycle
+#]
+#"packet.wrl"
+
+#Transform {
+#	children [
+#		DEF server2 server {
+#			name "Test server2"
+#			translation	2 0 9
+#			noMessages 3
+#			packet DEF orangePacket packet	{
+#				owner USE server2
+#				packetColor	1 0.5 0
+#				packetName "Orange 1"
+#				journeyStations	[USE server2 , USE server2 ]
+#			}
+#		}
+#	]
+#}
+
+#Transform {
+#	children [
+##		DEF server server {
+#			name "Test server"
+#			translation	0 0 9
+#			noMessages 5
+#			packet DEF cyanPacket packet	{
+#				owner USE server
+#				packetColor	0 1 1
+##				packetName "Cyan 1"
+#				journeyStations	[USE server , USE server2 ]
+#			}
+#		}
+#		DEF	toucher TouchSensor	{}
+#	]
+#}
+#
+#
+#DEF	clock TimeSensor {
+#	loop TRUE
+#	stopTime -1
+#	cycleInterval 5
+#}
+#ROUTE toucher.isActive TO server.transmit
+#ROUTE toucher.touchTime	TO clock.startTime
+#ROUTE clock.fraction_changed TO	server.networkCycle
+#ROUTE clock.fraction_changed TO	server2.networkCycle
