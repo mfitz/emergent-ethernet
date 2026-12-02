@@ -1,7 +1,7 @@
 # 3D Emergent Model of Ethernet
 
 A 3D, animated simulation of CSMA/CD on a small Ethernet network, written in
-VRML and JavaScript by Michael Fitzmaurice in 2000 as an MSc individual
+VRML and JavaScript in 2000 as an MSc individual
 software project, and now running again in a modern web browser.
 
 **[Run the simulation in your browser](https://mfitz.github.io/emergent-ethernet/)**
@@ -17,7 +17,7 @@ win the network while the others waited ever longer. Nothing in the code told it
 to do that. I later learned that this is a known phenomenon in real Ethernet,
 called the **capture effect**.
 
-## Running it
+## Running it locally
 
 You need Python 3, a modern browser and an internet connection (the 3D viewer,
 [X_ITE](https://create3000.github.io/x_ite/), is loaded from a CDN).
@@ -27,11 +27,11 @@ python3 serve.py
 ```
 
 Then open <http://localhost:8001>. `serve.py` is a small local web server that
-stops the browser caching files, so edits show up on reload. Reload the page to
+stops the browser from caching files, so edits show up on reload. Reload the page to
 start a new run. You may need to click the page once before sound plays.
 
 Keep the tab in the foreground. Browsers slow down hidden tabs, and at very low
-frame rates the packets jump along the cable and collisions are not counted
+frame rates, the packets jump along the cable and collisions are not counted
 reliably.
 
 ## What you are looking at
@@ -98,8 +98,7 @@ collection form (`testform.html`).
 
 ## Changes made in 2026
 
-The original ran in the Cosmo Player browser plug-in. These changes get it
-working in X_ITE:
+The original ran in the Cosmo Player browser plug-in. These changes made it work in X_ITE:
 
 - **Loading:** named the PC and server prototypes explicitly in `network.wrl`,
   and redraw the stations in `index.html` once they have loaded.
