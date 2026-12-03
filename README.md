@@ -143,7 +143,8 @@ The original ran in the Cosmo Player browser plug-in. These changes made it work
   and redraw the stations in `index.html` once they have loaded.
 - **Timers:** backoff and carrier sensing now check elapsed time, instead of
   resetting a timer's progress from a script.
-- **Packet copies:** the "has the packet reached this junction?" test allows a
+- **Packet copies:** a copy now starts when the original reaches the box that
+  owns it, rather than wherever the copy happens to be, and the test allows a
   tiny rounding difference.
 - **Scoreboard:** running totals are held in a separate node, because the
   scripts can no longer read back the scoreboard's input-only fields.

@@ -198,7 +198,7 @@ PROTO packet [
 					for(i=0;i<numberOfCopies;i++)
 					{
 						//if the parent packet has reached the copy, start the copy
-						if(Math.abs(properties.packetTranslation.x - properties.packetCopies[i].packetTranslation.x) < 0.0001 && Math.abs(properties.packetTranslation.z - properties.packetCopies[i].packetTranslation.z) < 0.0001)
+						if(Math.abs(properties.packetTranslation.x - properties.packetCopies[i].owner.deliveryAddress.x) < 0.0001 && Math.abs(properties.packetTranslation.z - properties.packetCopies[i].owner.deliveryAddress.z) < 0.0001)
 						{
 							properties.packetCopies[i].movePacket = TRUE;
 							//print(properties.packetName+' starting '+properties.packetCopies[i].packetName);
