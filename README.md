@@ -145,7 +145,8 @@ The original ran in the Cosmo Player browser plug-in. These changes made it work
   resetting a timer's progress from a script.
 - **Packet copies:** a copy now starts when the original reaches the box that
   owns it, rather than wherever the copy happens to be, and the test allows a
-  tiny rounding difference.
+  tiny rounding difference. A copy that arrives now returns home and stops
+  at once.
 - **Scoreboard:** running totals are held in a separate node, because the
   scripts can no longer read back the scoreboard's input-only fields.
 - **Appearance:** smaller text, a solid options panel, a 3:2 view and an opening

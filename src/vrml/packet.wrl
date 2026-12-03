@@ -258,19 +258,34 @@ PROTO packet [
 					//stop the packet
 					//properties.movePacket = FALSE;
 					packetClock.stopTime  = ts;
-					packetMover.set_fraction = 0;
 					legOfJourney ++;
 					//if the current stage was the final stage, broadcast was successful
-					//(only needed if owner is a pc or server)
 					if(legOfJourney>=properties.journeyStations.length)
 					{
 						if(properties.owner.canTransmit == TRUE)
-							properties.owner.messageReceived = TRUE;	
+						{
+							//the station stops its own packet once it has been told
+							properties.owner.messageReceived = TRUE;
+						}
+						else
+						{
+							//a copy has arrived: it and any copies of it are finished
+							for(i=0;i<properties.packetCopies.length;i++)
+							{
+								properties.packetCopies[i].movePacket = FALSE;
+								properties.packetCopies[i].networkCycle = value;
+							}
+							properties.movePacket = FALSE;
+							legOfJourney = 0;
+						}
 						properties.packetTranslation = properties.owner.deliveryAddress;
 						return;
 					}
 					else
 					{
+						//rewind the mover ready for the next stage
+						packetMover.set_fraction = 0;
+
 						properties.packetRoute[0]=properties.journeyStations[legOfJourney-1].deliveryAddress;
 						properties.packetRoute[1]=properties.journeyStations[legOfJourney].deliveryAddress;
 					}
