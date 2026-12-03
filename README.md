@@ -17,22 +17,47 @@ win the network while the others waited ever longer. Nothing in the code told it
 to do that. I later learned that this is a known phenomenon in real Ethernet,
 called the **capture effect**.
 
-## Running it locally
+My [original write-up from 2000](https://mfitz.github.io/emergent-ethernet/writeup/3dsim.html)
+explains the Ethernet concepts, the assumptions behind the model and the
+behaviour that emerged. Its instructions are for the browser plug-in of the
+time, so for how to use the simulation today, read on.
 
-You need Python 3, a modern browser and an internet connection (the 3D viewer,
-[X_ITE](https://create3000.github.io/x_ite/), is loaded from a CDN).
+## Using it
 
-```
-python3 serve.py
-```
+When the page loads, each of the three stations has five messages to send.
+Collisions make a sound, but you may need to click the page once before it
+plays.
 
-Then open <http://localhost:8001>. `serve.py` is a small local web server that
-stops the browser from caching files, so edits show up on reload. Reload the page to
-start a new run. You may need to click the page once before sound plays.
+1. Click a station with an amber light to make it transmit. Click a second one
+   while the first is still transmitting to cause a collision.
+2. To let the stations decide for themselves, click **OPTIONS** and set carrier
+   sensing to *Automatic* (see [Options](#options)). You can do this at any
+   time, without restarting: carrier sensing takes over from whatever state the
+   simulation is in.
+3. Reload the page to start again.
 
-Keep the tab in the foreground. Browsers slow down hidden tabs, and at very low
-frame rates, the packets jump along the cable and collisions are not counted
-reliably.
+### Viewpoints
+
+Right-click the 3D view, choose **Viewpoints** and pick one from the list:
+
+- **Entry Level:** the view you start with
+- **Behind the left terminator** and **Behind the right terminator:** looking
+  along the cable
+- **Ground Level**, **Directly above the network** and **Below the network**
+- **Packet-cams:** *Orange1* (left PC), *Green1* and *Green2* (middle PC, one
+  for each direction along the cable) and *Purple1* (server). Each rides along
+  with its packet. Until the packet is on the move, the camera sits inside the
+  hardware, so expect a close-up of grey casing.
+
+You can also click the view and then press **Page Down** or **Page Up** to step
+through the viewpoints, or **Home** to return to the first one (on a Mac laptop,
+use **fn** with the down, up or left arrow).
+
+### Moving around
+
+Drag to rotate the view and scroll to zoom. If you lose sight of the network,
+press **Home**. The right-click menu also offers other ways of moving, under
+**Available Viewers**, and a full-screen mode.
 
 ## What you are looking at
 
@@ -65,14 +90,28 @@ Click **OPTIONS** in the bottom left corner.
 To look for the capture effect, choose *Automatic* with *Binary Exponential*.
 Every run is different, so it may take a few.
 
-The viewer also offers several viewpoints, including "packet-cams" that ride
-along with a packet.
+## Running it locally
+
+You need Python 3, a modern browser and an internet connection (the 3D viewer,
+[X_ITE](https://create3000.github.io/x_ite/), is loaded from a CDN).
+
+```
+python3 serve.py
+```
+
+Then open <http://localhost:8001>. `serve.py` is a small local web server that
+stops the browser from caching files, so edits show up on reload. Reload the page to
+start a new run. You may need to click the page once before sound plays.
+
+Keep the tab in the foreground. Browsers slow down hidden tabs, and at very low
+frame rates, the packets jump along the cable and collisions are not counted
+reliably.
 
 ## Repository layout
 
 ```
 .
-├── .github/workflows/ publishes src/ to GitHub Pages
+├── .github/workflows/ publishes the sim and write-up to GitHub Pages
 ├── src/               the simulation as it runs today
 │   ├── index.html     loads the world in X_ITE
 │   ├── vrml/          VRML models and scripts
