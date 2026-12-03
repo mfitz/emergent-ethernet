@@ -146,7 +146,8 @@ The original ran in the Cosmo Player browser plug-in. These changes made it work
 - **Packet copies:** a copy now starts when the original reaches the box that
   owns it, rather than wherever the copy happens to be, and the test allows a
   tiny rounding difference. A copy that arrives now returns home and stops
-  at once.
+  at once. Copies are also put home before they are switched on, and a stopped
+  packet forgets any earlier collision.
 - **Scoreboard:** running totals are held in a separate node, because the
   scripts can no longer read back the scoreboard's input-only fields.
 - **Appearance:** smaller text, a solid options panel, a 3:2 view and an opening

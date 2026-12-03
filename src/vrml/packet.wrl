@@ -128,6 +128,8 @@ PROTO packet [
 						properties.packetTranslation = properties.owner.deliveryAddress;
 					//print(properties.packetName+' stopping at '+ts+'('+properties.packetTranslation+')');
 				}
+				//a stopped packet forgets any collision it was marked with
+				properties.hasCollided = FALSE;
 				legOfJourney = 0;
 				return; 
 			}
@@ -200,6 +202,13 @@ PROTO packet [
 						//if the parent packet has reached the copy, start the copy
 						if(Math.abs(properties.packetTranslation.x - properties.packetCopies[i].owner.deliveryAddress.x) < 0.0001 && Math.abs(properties.packetTranslation.z - properties.packetCopies[i].owner.deliveryAddress.z) < 0.0001)
 						{
+							//put a resting copy back in its box before switching it on,
+							//so that it is never seen as moving anywhere else
+							if(properties.packetCopies[i].movePacket == FALSE)
+							{
+								properties.packetCopies[i].packetTranslation = properties.packetCopies[i].owner.deliveryAddress;
+								properties.packetCopies[i].hasCollided = FALSE;
+							}
 							properties.packetCopies[i].movePacket = TRUE;
 							//print(properties.packetName+' starting '+properties.packetCopies[i].packetName);
 							//properties.packetCopies[i].networkCycle = value;
