@@ -1,14 +1,16 @@
 # 3D Emergent Model of Ethernet
 
+<p align="center">
+  <a href="https://mfitz.github.io/emergent-ethernet/">
+    <img src="images/overview.png" width="600" alt="The network: two PCs and a server on a shared cable, below a scoreboard, with a red sphere marking a collision">
+  </a>
+</p>
+
 A 3D, animated simulation of Ethernet and the CSMA/CD protocol, written in
 VRML and JavaScript in 2000 as an MSc software project, now revived and
 adapted to run in a modern web browser thanks to [X_ITE](https://create3000.github.io/x_ite/), a JavaScript VRML viewer.
 
 **[Run the simulation in your browser](https://mfitz.github.io/emergent-ethernet/)**
-
-<p align="center">
-  <img src="images/overview.png" width="600" alt="The network: two PCs and a server on a shared cable, below a scoreboard, with a red sphere marking a collision">
-</p>
 
 ## The story
 
