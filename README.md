@@ -1,21 +1,21 @@
 # 3D Emergent Model of Ethernet
 
-A 3D, animated simulation of CSMA/CD on a small Ethernet network, written in
-VRML and JavaScript in 2000 as an MSc individual
-software project, and now running again in a modern web browser.
+A 3D, animated simulation of Ethernet and the CSMA/CD protocol, written in
+VRML and JavaScript in 2000 as an MSc software project, now revived and
+adapted to run in a modern web browser thanks to [X_ITE](https://create3000.github.io/x_ite/), a JavaScript VRML viewer.
 
 **[Run the simulation in your browser](https://mfitz.github.io/emergent-ethernet/)**
 
+<p align="center">
+  <img src="images/overview.png" width="600" alt="The network: two PCs and a server on a shared cable, below a scoreboard, with a red sphere marking a collision">
+</p>
+
 ## The story
 
-The aim was to show emergent behaviour: complex, unpredictable behaviour
-arising from several objects that each follow the same simple rules. Two PCs and
-a server share one cable, and each has five messages to send.
-
-While running it with binary exponential backoff, I saw one station repeatedly
-win the network while the others waited ever longer. Nothing in the code told it
-to do that. I later learned that this is a known phenomenon in real Ethernet,
-called the **capture effect**.
+I wanted to build a visually interesting, interactive 3D simulation that could exhibit
+**emergent behaviour**: complex, unpredictable and unplanned behaviour arising from
+the interactions of simple behaviours. CSMA/CD seemed like a good candidate, and I
+thought my simulation could be a useful learning resource for people studying networks.
 
 My [original write-up from 2000](https://mfitz.github.io/emergent-ethernet/writeup/3dsim.html)
 explains the Ethernet concepts, the assumptions behind the model and the
@@ -25,16 +25,20 @@ time, so for how to use the simulation today, read on.
 ## Using it
 
 When the page loads, each of the three stations has five messages to send.
-Collisions make a sound, but you may need to click the page once before it
-plays.
 
 1. Click a station with an amber light to make it transmit. Click a second one
    while the first is still transmitting to cause a collision.
-2. To let the stations decide for themselves, click **OPTIONS** and set carrier
-   sensing to *Automatic* (see [Options](#options)). You can do this at any
+2. To let the stations decide for themselves when to transmit, click **OPTIONS**
+   and set carrier sensing to *Automatic* (see [Options](#options)). You can do this at any
    time, without restarting: carrier sensing takes over from whatever state the
    simulation is in.
 3. Reload the page to start again.
+
+<p align="center">
+  <img src="images/collision.png" width="600" alt="A translucent red sphere on the cable between the server and the PCs">
+  <br>
+  <em>A flashing red sphere marks the spot where two packets have just collided.</em>
+</p>
 
 ### Viewpoints
 
@@ -70,6 +74,12 @@ press **Home**. The right-click menu also offers other ways of moving, under
 | Coloured spheres | Packets, one colour per station |
 | Flashing red sphere | A collision |
 | Scoreboard | Collisions, messages sent, attempts per packet and duration |
+
+<p align="center">
+  <img src="images/backoff.png" width="600" alt="Two PCs with red countdown numbers above them">
+  <br>
+  <em>Backing off: the red numbers count down to each station's next attempt.</em>
+</p>
 
 ## Options
 
@@ -112,6 +122,7 @@ reliably.
 ```
 .
 ├── .github/workflows/ publishes the sim and write-up to GitHub Pages
+├── images/            screenshots used in this README
 ├── src/               the simulation as it runs today
 │   ├── index.html     loads the world in X_ITE
 │   ├── vrml/          VRML models and scripts
