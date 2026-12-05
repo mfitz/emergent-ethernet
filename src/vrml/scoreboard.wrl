@@ -80,7 +80,7 @@ PROTO scoreboard [
 								geometry Text {
 									string "Duration (secs)"
 									fontStyle DEF myFont FontStyle {
-										size 0.17
+										size 0.16
 										style "BOLD"
 									}
 								}
